@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Niramish Panjika · Lunar Veg-Day Calendar</title>
+<style>
+:root{--bg:#0d1024;--bg2:#141836;--card:#1a1f42;--line:#2a3063;--ink:#eef0ff;--mute:#9aa2d6;--gold:#e9b949;--veg:#ff9b42;--vegbg:rgba(255,155,66,.16);--ok:#3fd39a;--okbg:rgba(63,211,154,.13);--fest:#ff6fa5;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 80% -10%,#2a2470 0%,transparent 60%),radial-gradient(900px 500px at -10% 10%,#1b3a6b 0%,transparent 55%),var(--bg);min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 18px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:26px;margin:0;letter-spacing:.3px}
+.brand h1 span{color:var(--gold)}
+.brand small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+button{cursor:pointer;transition:.15s}button:hover{border-color:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.on{background:var(--gold);color:#1a1300;border-color:var(--gold);font-weight:600}
+.yr{display:flex;align-items:center;gap:4px}.yr input{width:84px;text-align:center;font-weight:600}
+.hero{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;margin-bottom:18px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01)),var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.today{display:flex;gap:16px;align-items:center}
+.label{font-size:11.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute)}
+.status{font-size:22px;font-weight:700;margin:4px 0}
+.status.veg{color:var(--veg)}.status.ok{color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--vegbg);color:#ffd2ad;border:1px solid rgba(255,155,66,.35)}
+.chip.f{background:rgba(255,111,165,.14);color:#ffc2d9;border-color:rgba(255,111,165,.35)}
+.chip.m{background:rgba(233,185,73,.12);color:#f5dc9b;border-color:rgba(233,185,73,.35)}
+.stat{font-size:30px;font-weight:700}.stat small{font-size:13px;color:var(--mute);font-weight:400}
+.bar{height:8px;border-radius:99px;background:var(--okbg);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--veg)}
+.main{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+.toolbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.toolbar h2{margin:0;font-family:Georgia,serif;font-weight:600;font-size:22px}
+.toolbar h2 small{font-family:"Segoe UI",sans-serif;font-size:13px;color:var(--mute);font-weight:400;margin-left:8px}
+.cnt{display:flex;gap:8px;flex-wrap:wrap}.cnt span{font-size:12.5px;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
+.cnt .v{background:var(--vegbg);color:#ffd2ad}.cnt .n{background:var(--okbg);color:#a9f0d2}.cnt .f{background:rgba(255,111,165,.14);color:#ffc2d9}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{text-align:center;font-size:11.5px;color:var(--mute);letter-spacing:1px;text-transform:uppercase;padding:4px 0}
+.cell{position:relative;min-height:108px;border-radius:12px;padding:8px 8px 6px;background:var(--okbg);border:1px solid transparent;cursor:pointer;overflow:hidden;transition:.15s}
+.cell.veg{background:var(--vegbg)}
+.cell.fe{box-shadow:inset 4px 0 0 var(--fest)}
+.cell:hover{border-color:var(--gold);transform:translateY(-1px)}
+.cell.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(233,185,73,.35)}
+.cell.fe.sel{box-shadow:inset 4px 0 0 var(--fest),0 0 0 2px rgba(233,185,73,.35)}
+.cell.istoday::after{content:"TODAY";position:absolute;top:8px;right:34px;font-size:9px;letter-spacing:1px;color:var(--gold);font-weight:700}
+.cell .n{font-size:18px;font-weight:700}
+.cell .mn{position:absolute;top:7px;right:7px}
+.cell .t{font-size:11.5px;color:var(--mute);margin-top:2px}
+.cell .tag{font-size:10.5px;margin-top:4px;line-height:1.25;color:#ff9cc4;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cell .mp{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:#f4f1d0;color:#1a1300}
+.cell .mp.am{background:#05060f;color:#cfd3ff;border:1px solid #7b82c9}
+.cell .ovr{position:absolute;bottom:7px;right:7px;font-size:10px;color:var(--gold)}
+.cell .dot{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--ok)}
+.cell.veg .dot{background:var(--veg)}
+.cell.blank{background:transparent;cursor:default;box-shadow:none}.cell.blank:hover{transform:none;border-color:transparent}
+.ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mini h3{margin:0 0 8px;font-size:14px;font-family:Georgia,serif;font-weight:600;display:flex;justify-content:space-between}
+.mini h3 small{color:var(--mute);font-family:"Segoe UI";font-weight:400;font-size:11.5px}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.mgrid b{font-size:9.5px;color:var(--mute);text-align:center;font-weight:500}
+.md{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11.5px;background:var(--okbg);cursor:pointer;position:relative}
+.md.veg{background:var(--vegbg);color:#ffd9b8}.md.blank{background:none;cursor:default}
+.md.fe::after{content:"";position:absolute;top:1px;right:1px;width:8px;height:8px;border-radius:50%;background:var(--fest);box-shadow:0 0 0 1.5px var(--bg2)}
+.md.pu{box-shadow:inset 0 0 0 2.5px #f4f1d0;font-weight:800}.md.am{box-shadow:inset 0 0 0 2.5px #0a0b18,inset 0 0 0 4px #8c93d9;font-weight:800}
+.md.istoday{outline:2px solid var(--gold)}
+.side .card{margin-bottom:14px}
+.det h3{margin:0;font-family:Georgia,serif;font-size:20px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.row span:first-child{color:var(--mute)}.row span:last-child{text-align:right}
+.ob{display:flex;gap:6px;margin-top:10px}.ob button{flex:1;padding:6px;font-size:12.5px}
+.flist{max-height:360px;overflow:auto;margin:0;padding:0;list-style:none}
+.flist li{display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.flist li:hover{color:var(--gold)}.flist li span:last-child{color:var(--mute);white-space:nowrap}
+.flist li.past{opacity:.5}
+.fd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;background:#4a5090;vertical-align:1px}.fd.on{background:var(--fest)}
+#fsearch{width:100%;margin:10px 0 8px}.ftabs{display:flex;gap:4px;margin-bottom:8px}.ftabs button{flex:1;padding:5px;font-size:12px}
+details.cl>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.cl>summary::-webkit-details-marker{display:none}
+details.cl>summary::after{content:"▾";color:var(--mute);font-size:13px}details[open].cl>summary::after{content:"▴"}
+.set>summary{font-weight:600}
+.sg{margin-top:12px}.sg h4{margin:0 0 6px;font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold)}
+.tg{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:13.5px;gap:8px}
+.tg input,.fr input{accent-color:var(--gold);width:17px;height:17px;margin:0;flex:0 0 auto}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wk label{display:flex;flex-direction:column;align-items:center;font-size:11.5px;gap:3px;padding:5px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.fsum{margin-top:12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.fsum h4{margin:0;font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold)}
+.fsum .cnt2{font-size:11.5px;color:var(--mute);text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}
+.fbar{display:flex;align-items:center;gap:6px;margin:10px 0 6px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.fbar button{padding:4px 10px;font-size:12px}
+.ftab{border:1px solid var(--line);border-radius:10px;overflow:hidden;max-height:460px;overflow-y:auto}
+.fhead,.fr{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:8px 10px}
+.fhead{position:sticky;top:0;background:#20265a;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);z-index:1;border-bottom:1px solid var(--line)}
+.fr{border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.fr:last-child{border-bottom:none}
+.fr:nth-child(even){background:rgba(255,255,255,.025)}
+.fr:hover{background:rgba(233,185,73,.08)}
+.fr .dt{color:var(--mute);font-size:12px;text-align:right;white-space:nowrap}
+.fr.offr .nm{color:var(--mute)}
+.loc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.loc input{width:100%;padding:6px 8px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--mute);margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{font-size:12px;color:var(--mute);line-height:1.5;margin-top:10px}
+@media print{.side,.hero,header .ctrls,.toolbar .ctrls{display:none!important}.main{grid-template-columns:1fr}body{background:#fff}}
+@media(max-width:1000px){.main{grid-template-columns:1fr}.hero{grid-template-columns:1fr 1fr}.hero .today{grid-column:1/-1}}
+@media(max-width:620px){.cell{min-height:70px;padding:5px}.cell .tag,.cell .t,.cell .mn{display:none}.cell .mp{font-size:0;padding:0;width:10px;height:10px}.cell .n{font-size:15px}.cell.veg .n{color:#ffd2ad}.cell.istoday::after{display:none}.hero{grid-template-columns:1fr}.brand h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand">
+  <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="#1a1f42" stroke="#e9b949" stroke-width="1.5"/><path d="M23 6a17 17 0 1 0 0 34a12 17 0 1 1 0-34z" fill="#e9b949"/><circle cx="31" cy="15" r="1.4" fill="#f4f1d0"/><circle cx="34" cy="25" r="1" fill="#f4f1d0"/></svg>
+  <div><h1>Niramish <span>Panjika</span></h1><small>Lunar veg-day calendar · tithi computed from real Sun &amp; Moon positions</small></div>
+ </div>
+ <div class="ctrls">
+  <div class="yr"><button id="prev" type="button" aria-label="Previous year">◀</button><input id="year" type="number" min="1600" max="2500" aria-label="Year"><button id="next" type="button" aria-label="Next year">▶</button></div>
+  <button id="vMonth" type="button" class="on">Month</button><button id="vYear" type="button">Year</button>
+  <button id="goToday" type="button">Today</button>
+  <button id="ics" type="button" title="Download this year's veg days as a calendar file">⬇ .ics</button>
+  <button id="prn" type="button">🖨 Print</button>
+ </div>
+</header>
+
+<section class="hero">
+ <div class="card today" id="todayCard"></div>
+ <div class="card" id="statCard"></div>
+ <div class="card" id="nextCard"></div>
+</section>
+
+<section class="main">
+ <div>
+  <div class="card">
+   <div class="toolbar" id="tb"></div>
+   <div id="view"></div>
+   <div class="legend">
+    <span><i style="background:var(--veg)"></i>Veg</span>
+    <span><i style="background:var(--ok)"></i>Non-Veg</span>
+    <span><i style="background:var(--fest)"></i>Festival</span>
+   </div>
+  </div>
+ </div>
+ <aside class="side">
+  <div class="card det" id="detail"></div>
+  <div class="card"><details class="cl" id="festPanel" open><summary><span class="label">Festivals in <b id="fy"></b></span></summary>
+   <input id="fsearch" type="search" placeholder="Search festival…" aria-label="Search festival">
+   <div class="ftabs"><button type="button" data-ft="all" class="on">All</button><button type="button" data-ft="up">Upcoming</button><button type="button" data-ft="veg">Veg only</button></div>
+   <ul class="flist" id="flist"></ul></details></div>
+  <div class="card"><details class="cl set" id="settings"><summary>⚙ My rules &amp; location</summary><div id="setBody"></div><div id="festSet"></div><div id="setFoot"></div></details></div>
+ </aside>
+</section>
+</div>
+
+<script>
+const Panchang=(()=>{
+const R=Math.PI/180,n360=x=>((x%360)+360)%360;
+function jdFromYMD(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function ymdFromJd(jd){const Z=Math.floor(jd+0.5);const a=Math.floor((Z-1867216.25)/36524.25);const A=Z+1+a-Math.floor(a/4);const B=A+1524,C=Math.floor((B-122.1)/365.25),D=Math.floor(365.25*C),E=Math.floor((B-D)/30.6001);const d=B-D-Math.floor(30.6001*E);const m=E<14?E-1:E-13;const y=m>2?C-4716:C-4715;return{y,m,d}}
+function deltaT(y){let t,u;
+ if(y<-500||y>2150){u=(y-1820)/100;return -20+32*u*u}
+ if(y<500){u=y/100;return 10583.6-1014.41*u+33.78311*u*u-5.952053*u**3-0.1798452*u**4+0.022174192*u**5+0.0090316521*u**6}
+ if(y<1600){u=(y-1000)/100;return 1574.2-556.01*u+71.23472*u*u+0.319781*u**3-0.8503463*u**4-0.005050998*u**5+0.0083572073*u**6}
+ if(y<1700){t=y-1600;return 120-0.9808*t-0.01532*t*t+t**3/7129}
+ if(y<1800){t=y-1700;return 8.83+0.1603*t-0.0059285*t*t+0.00013336*t**3-t**4/1174000}
+ if(y<1860){t=y-1800;return 13.72-0.332447*t+0.0068612*t*t+0.0041116*t**3-0.00037436*t**4+0.0000121272*t**5-0.0000001699*t**6+0.000000000875*t**7}
+ if(y<1900){t=y-1860;return 7.62+0.5737*t-0.251754*t*t+0.01680668*t**3-0.0004473624*t**4+t**5/233174}
+ if(y<1920){t=y-1900;return -2.79+1.494119*t-0.0598939*t*t+0.0061966*t**3-0.000197*t**4}
+ if(y<1941){t=y-1920;return 21.20+0.84493*t-0.0761*t*t+0.0020936*t**3}
+ if(y<1961){t=y-1950;return 29.07+0.407*t-t*t/233+t**3/2547}
+ if(y<1986){t=y-1975;return 45.45+1.067*t-t*t/260-t**3/718}
+ if(y<2005){t=y-2000;return 63.86+0.3345*t-0.060374*t*t+0.0017275*t**3+0.000651814*t**4+0.00002373599*t**5}
+ if(y<2050){t=y-2000;return 62.92+0.32217*t+0.005589*t*t}
+ return -20+32*((y-1820)/100)**2-0.5628*(2150-y)}
+const Tc=jd=>(jd+deltaT(2000+(jd-2451545)/365.25)/86400-2451545)/36525;
+function sun(jd){const T=Tc(jd);const L0=n360(280.46646+36000.76983*T+0.0003032*T*T);const M=(357.52911+35999.05029*T-0.0001537*T*T)*R;
+ const C=(1.914602-0.004817*T-0.000014*T*T)*Math.sin(M)+(0.019993-0.000101*T)*Math.sin(2*M)+0.000289*Math.sin(3*M);
+ const om=(125.04452-1934.136261*T)*R,nut=-0.00478*Math.sin(om)-0.00037*Math.sin(2*L0*R);
+ return{T,L0,lon:n360(L0+C-0.00569+nut),nut}}
+const MT=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,-1,0,0,520],[1,0,-2,0,-487],[2,1,0,-2,-399],[0,0,2,-2,-381],[1,1,1,0,351],[3,0,-2,0,-340],[4,0,-3,0,330],[2,-1,2,0,327],[0,2,1,0,-323],[1,1,-1,0,299],[2,0,3,0,294]];
+function moon(jd){const T=Tc(jd),T2=T*T,T3=T2*T;
+ const Lp=n360(218.3164477+481267.88123421*T-0.0015786*T2+T3/538841),D=n360(297.8501921+445267.1114034*T-0.0018819*T2+T3/545868),
+ M=n360(357.5291092+35999.0502909*T-0.0001536*T2),Mp=n360(134.9633964+477198.8675055*T+0.0087414*T2+T3/69699),F=n360(93.272095+483202.0175233*T-0.0036539*T2),E=1-0.002516*T-0.0000074*T2;
+ let s=0;for(const[d,m,mp,f,c]of MT){let k=c;if(m===1||m===-1)k*=E;else if(m===2||m===-2)k*=E*E;s+=k*Math.sin((d*D+m*M+mp*Mp+f*F)*R)}
+ s+=3958*Math.sin(n360(119.75+131.849*T)*R)+1962*Math.sin((Lp-F)*R)+318*Math.sin(n360(53.09+479264.29*T)*R);
+ const om=(125.04452-1934.136261*T)*R;return n360(Lp+s/1e6-0.00478*Math.sin(om))}
+const elong=jd=>n360(moon(jd)-sun(jd).lon);
+const ayan=jd=>{const T=(jd-2451545)/36525;return 23.85305+1.39697*T+0.000308*T*T};
+const sidSun=jd=>n360(sun(jd).lon-ayan(jd));
+const tithiAt=jd=>Math.floor(elong(jd)/12)+1;
+function sunEq(jd){const s=sun(jd);const eps=(23.439291-0.0130042*s.T)*R,l=s.lon*R;
+ const ra=n360(Math.atan2(Math.cos(eps)*Math.sin(l),Math.cos(l))/R),dec=Math.asin(Math.sin(eps)*Math.sin(l));
+ let e=s.L0-0.0057183-ra+s.nut*Math.cos(eps);e=((e+540)%360)-180;return{dec,eot:e*4}}
+function sunEvent(jd0,lat,lon,rising){let t=12-lon/15;
+ for(let i=0;i<3;i++){const{dec,eot}=sunEq(jd0+t/24);let c=(Math.sin(-0.833*R)-Math.sin(lat*R)*Math.sin(dec))/(Math.cos(lat*R)*Math.cos(dec));c=Math.max(-1,Math.min(1,c));
+  const H=Math.acos(c)/R,noon=12-lon/15-eot/60;t=rising?noon-H/15:noon+H/15}return jd0+t/24}
+function crossTime(fn,target,a,b){const g=jd=>((fn(jd)-target+540)%360)-180;let lo=a,hi=b;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(g(m)<0)lo=m;else hi=m}return(lo+hi)/2}
+function tithiEnd(jd,t){const tgt=(t*12)%360;let b=jd;const g=x=>((elong(x)-tgt+540)%360)-180;while(g(b)<0)b+=0.1;return crossTime(elong,tgt,b-0.1,b)}
+const islJd=(y,m,d)=>d+Math.ceil(29.5*(m-1))+(y-1)*354+Math.floor((3+11*y)/30)+1948439.5-1;
+function hijri(jd){jd=Math.floor(jd)+0.5;const y=Math.floor((30*(jd-1948439.5)+10646)/10631);const m=Math.min(12,Math.ceil((jd-(29+islJd(y,1,1)))/29.5)+1);return{y,m,d:jd-islJd(y,m,1)+1}}
+function easter(Y){const a=Y%19,b=Math.floor(Y/100),c=Y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return jdFromYMD(Y,mo,da)}
+const nakAt=jd=>Math.floor(n360(moon(jd)-ayan(jd))/(360/27));
+const RULE={sunrise:d=>d.rise,madhyahna:d=>(d.rise+d.set)/2,aparahna:d=>d.rise+0.7*(d.set-d.rise),pradosh:d=>d.set+0.08*(d.next-d.set),nishita:d=>(d.set+d.next)/2};
+const FEST=[
+ {id:'chaitra_navratri',name:'Chaitra Navratri',m:0,t:1,r:'sunrise',em:0,et:9,er:'sunrise'},
+ {id:'sharad_navratri',name:'Sharad Navratri',m:6,t:1,r:'sunrise',em:6,et:9,er:'sunrise'},
+ {id:'durga_puja',name:'Durga Puja',m:6,t:6,r:'sunrise',em:6,et:10,er:'aparahna'},
+ {id:'ganesh_chaturthi',name:'Ganesh Chaturthi',m:5,t:4,r:'madhyahna'},
+ {id:'maha_shivratri',name:'Maha Shivratri',m:10,t:29,r:'nishita'},
+ {id:'ganeshotsav',name:'Ganeshotsav (10 days)',m:5,t:4,r:'madhyahna',em:5,et:14,er:'sunrise',off:true},
+ {id:'basanti_puja',name:'Basanti Puja',m:0,t:6,r:'sunrise',em:0,et:10,er:'sunrise'},
+ {id:'ram_navami',name:'Ram Navami',m:0,t:9,r:'madhyahna'},
+ {id:'hanuman_jayanti',name:'Hanuman Jayanti',m:0,t:15,r:'sunrise'},
+ {id:'akshaya_tritiya',name:'Akshaya Tritiya',m:1,t:3,r:'sunrise'},
+ {id:'jamai_shashthi',name:'Jamai Shashthi',m:2,t:6,r:'sunrise'},
+ {id:'ganga_dussehra',name:'Ganga Dussehra',m:2,t:10,r:'sunrise'},
+ {id:'rath_yatra',name:'Rath Yatra',m:3,t:2,r:'sunrise'},
+ {id:'guru_purnima',name:'Guru Purnima',m:3,t:15,r:'sunrise'},
+ {id:'hariyali_teej',name:'Hariyali Teej',m:4,t:3,r:'sunrise'},
+ {id:'nag_panchami',name:'Nag Panchami / Manasa Puja',m:4,t:5,r:'sunrise'},
+ {id:'raksha_bandhan',name:'Raksha Bandhan',m:4,t:15,r:'sunrise'},
+ {id:'janmashtami',name:'Janmashtami',m:4,t:23,r:'nishita'},
+ {id:'hartalika_teej',name:'Hartalika Teej',m:5,t:3,r:'sunrise'},
+ {id:'anant_chaturdashi',name:'Anant Chaturdashi',m:5,t:14,r:'sunrise'},
+ {id:'vishwakarma',name:'Vishwakarma Puja',solar:150},
+ {id:'mahalaya',name:'Mahalaya',m:5,t:30,r:'sunrise'},
+ {id:'kojagari',name:'Kojagari Lakshmi Puja',m:6,t:15,r:'nishita'},
+ {id:'karwa_chauth',name:'Karwa Chauth',m:6,t:19,r:'pradosh'},
+ {id:'dhanteras',name:'Dhanteras',m:6,t:28,r:'pradosh'},
+ {id:'bhoot_chaturdashi',name:'Bhoot / Narak Chaturdashi',m:6,t:29,r:'sunrise'},
+ {id:'diwali',name:'Diwali (Lakshmi Puja)',m:6,t:30,r:'pradosh'},
+ {id:'kali_puja',name:'Kali Puja',m:6,t:30,r:'nishita'},
+ {id:'govardhan',name:'Govardhan Puja',m:7,t:1,r:'sunrise'},
+ {id:'bhai_dooj',name:'Bhai Phonta / Bhai Dooj',m:7,t:2,r:'sunrise'},
+ {id:'chhath',name:'Chhath Puja',m:7,t:4,r:'sunrise',em:7,et:4,er:'sunrise',plus:3},
+ {id:'jagaddhatri',name:'Jagaddhatri Puja',m:7,t:9,r:'sunrise'},
+ {id:'dev_uthani',name:'Dev Uthani Ekadashi',m:7,t:11,r:'sunrise'},
+ {id:'kartik_purnima',name:'Kartik Purnima',m:7,t:15,r:'sunrise'},
+ {id:'makar_sankranti',name:'Makar Sankranti / Pongal / Magh Bihu',solar:270},
+ {id:'saraswati_puja',name:'Saraswati Puja / Vasant Panchami',m:10,t:5,r:'madhyahna'},
+ {id:'holika_dahan',name:'Holika Dahan',m:11,t:15,r:'pradosh'},
+ {id:'holi',name:'Holi / Dol Jatra',m:11,t:15,r:'sunrise',em:11,et:16,er:'sunrise'},
+ {id:'lohri',name:'Lohri',solar:270,offset:-1,off:true},
+ {id:'mesha_sankranti',name:'Baisakhi / Vishu / Poila Boishakh / Puthandu / Bohag Bihu',solar:0,off:true},
+ {id:'gudi_padwa',name:'Gudi Padwa / Ugadi / Cheti Chand',m:0,t:1,r:'sunrise',off:true},
+ {id:'gangaur',name:'Gangaur',m:0,t:3,r:'sunrise',off:true},
+ {id:'mahavir_jayanti',name:'Mahavir Jayanti',m:0,t:13,r:'sunrise',off:true},
+ {id:'ganga_saptami',name:'Ganga Saptami',m:1,t:7,r:'madhyahna',off:true},
+ {id:'sita_navami',name:'Sita Navami',m:1,t:9,r:'madhyahna',off:true},
+ {id:'narasimha_jayanti',name:'Narasimha Jayanti',m:1,t:14,r:'sunrise',off:true},
+ {id:'buddha_purnima',name:'Buddha Purnima',m:1,t:15,r:'sunrise',off:true},
+ {id:'vat_savitri',name:'Vat Savitri Vrat',m:1,t:30,r:'sunrise',off:true},
+ {id:'nirjala_ekadashi',name:'Nirjala Ekadashi',m:2,t:11,r:'sunrise',off:true},
+ {id:'devshayani',name:'Devshayani Ekadashi',m:3,t:11,r:'sunrise',off:true},
+ {id:'kajari_teej',name:'Kajari Teej',m:4,t:18,r:'sunrise',off:true},
+ {id:'onam',name:'Onam (Thiruvonam)',nak:21,rasi:4,off:true},
+ {id:'rishi_panchami',name:'Rishi Panchami / Nuakhai',m:5,t:5,r:'sunrise',off:true},
+ {id:'radha_ashtami',name:'Radha Ashtami',m:5,t:8,r:'madhyahna',off:true},
+ {id:'pitru_paksha',name:'Pitru Paksha',m:5,t:16,r:'sunrise',em:5,et:30,er:'sunrise',off:true},
+ {id:'dussehra',name:'Dussehra / Vijayadashami',m:6,t:10,r:'aparahna',off:true},
+ {id:'ahoi_ashtami',name:'Ahoi Ashtami',m:6,t:23,r:'pradosh',off:true},
+ {id:'tulsi_vivah',name:'Tulsi Vivah',m:7,t:12,r:'sunrise',off:true},
+ {id:'guru_nanak',name:'Guru Nanak Jayanti / Dev Deepawali',m:7,t:15,r:'sunrise',off:true},
+ {id:'karthigai',name:'Karthigai Deepam',nak:2,rasi:7,off:true},
+ {id:'vivah_panchami',name:'Vivah Panchami',m:8,t:5,r:'sunrise',off:true},
+ {id:'gita_jayanti',name:'Gita Jayanti / Mokshada Ekadashi',m:8,t:11,r:'sunrise',off:true},
+ {id:'dattatreya',name:'Dattatreya Jayanti',m:8,t:15,r:'sunrise',off:true},
+ {id:'guru_gobind',name:'Guru Gobind Singh Jayanti',m:9,t:7,r:'sunrise',off:true},
+ {id:'mauni_amavasya',name:'Mauni Amavasya',m:9,t:30,r:'sunrise',off:true},
+ {id:'thaipusam',name:'Thaipusam',nak:7,rasi:9,off:true},
+ {id:'ratha_saptami',name:'Ratha Saptami',m:10,t:7,r:'sunrise',off:true},
+ {id:'rang_panchami',name:'Rang Panchami',m:11,t:20,r:'sunrise',off:true},
+ {id:'sheetala_ashtami',name:'Sheetala Ashtami (Basoda)',m:11,t:23,r:'sunrise',off:true},
+ {id:'new_year',name:"New Year's Day",fixed:[1,1],off:true},
+ {id:'republic_day',name:'Republic Day',fixed:[1,26],off:true},
+ {id:'ambedkar',name:'Ambedkar Jayanti',fixed:[4,14],off:true},
+ {id:'independence',name:'Independence Day',fixed:[8,15],off:true},
+ {id:'gandhi',name:'Gandhi Jayanti',fixed:[10,2],off:true},
+ {id:'christmas',name:'Christmas',fixed:[12,25],off:true},
+ {id:'good_friday',name:'Good Friday',easter:-2,off:true},
+ {id:'easter',name:'Easter Sunday',easter:0,off:true},
+ {id:'eid_fitr',name:'Eid al-Fitr (approx.)',hijri:[10,1],off:true},
+ {id:'eid_adha',name:'Eid al-Adha / Bakrid (approx.)',hijri:[12,10],off:true},
+ {id:'muharram',name:'Muharram / Ashura (approx.)',hijri:[1,10],off:true},
+ {id:'milad',name:'Milad-un-Nabi (approx.)',hijri:[3,12],off:true},
+ {id:'shab_barat',name:'Shab-e-Barat (approx.)',hijri:[8,15],off:true}];
+const MONTHS=['Chaitra','Vaishakha','Jyeshtha','Ashadha','Shravana','Bhadrapada','Ashwin','Kartik','Margashirsha','Pausha','Magha','Phalguna'];
+const TN=['Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi','Purnima'];
+const tithiName=t=>t===30?'Amavasya':TN[(t-1)%15];
+const key=(y,m,d)=>y+'-'+m+'-'+d;
+const cache={};
+function buildYear(Y,loc){const ck=Y+'|'+loc.lat+'|'+loc.lon+'|'+loc.tz;if(cache[ck])return cache[ck];
+ const{lat,lon}=loc,days=[],a=jdFromYMD(Y-1,11,10),b=jdFromYMD(Y+1,2,20);
+ for(let jd0=a;jd0<=b+1;jd0++){const dt=ymdFromJd(jd0);days.push({...dt,jd0,rise:sunEvent(jd0,lat,lon,true),set:sunEvent(jd0,lat,lon,false)})}
+ for(let i=0;i<days.length-1;i++){const d=days[i];d.next=days[i+1].rise;d.el=elong(d.rise);d.tRise=Math.floor(d.el/12)+1}
+ days.pop();
+ for(let i=0;i<days.length-1;i++){const d=days[i];let tn=days[i+1].tRise;if(tn<d.tRise)tn+=30;d.span=[];for(let t=d.tRise;t<=tn;t++)d.span.push((t-1)%30+1);d.udaya=d.span.slice(0,Math.max(1,d.span.length-1))}
+ days.pop();
+ const nms=[];for(let i=0;i<days.length-1;i++)if(days[i].el>300&&days[i+1].el<60)nms.push(crossTime(elong,0,days[i].rise,days[i+1].rise));
+ const months=[];for(let i=0;i<nms.length-1;i++)months.push({start:nms[i],end:nms[i+1],rasi:Math.floor(sidSun(nms[i])/30)});
+ const lastR=Math.floor(sidSun(nms[nms.length-1])/30);
+ months.forEach((mo,i)=>{mo.idx=(mo.rasi+1)%12;const nr=i+1<months.length?months[i+1].rasi:lastR;mo.adhika=nr===mo.rasi});
+ const monthAt=jd=>months.find(m=>jd>=m.start&&jd<m.end);
+ const valid=days.filter(d=>monthAt(d.rise));
+ valid.forEach(d=>{const mo=monthAt(d.rise);d.mo=mo;d.am=mo.idx;d.adhika=mo.adhika;d.pm=(d.tRise>15&&!mo.adhika)?(mo.idx+1)%12:mo.idx;d.key=key(d.y,d.m,d.d);d.fests=[]});
+ for(let i=1;i<valid.length;i++)if(Math.floor(sidSun(valid[i].rise)/30)!==Math.floor(sidSun(valid[i-1].rise)/30))valid[i].sank=true;
+ const tc={};const tAt=(d,r)=>{const k=d.key+r;if(!(k in tc))tc[k]=tithiAt(RULE[r](d));return tc[k]};
+ function find(mo,t,r){
+  for(const d of valid){const jd=RULE[r](d);if(jd<mo.start-1||jd>mo.end+1)continue;if(monthAt(jd)!==mo)continue;if(tAt(d,r)===t)return d}
+  for(const d of valid){if(d.mo===mo&&d.span.includes(t))return d}for(const d of valid){if(monthAt(d.next)===mo&&d.span.includes(t))return d}return null}
+ const inst=[];const byJd=jd=>valid.find(d=>Math.abs(d.jd0-jd)<0.1);
+ for(const f of FEST){
+  if(f.fixed){for(const y of[Y-1,Y,Y+1]){const d=byJd(jdFromYMD(y,f.fixed[0],f.fixed[1]));if(d)inst.push({f,days:[d]})}continue}
+  if(f.easter!=null){for(const y of[Y-1,Y,Y+1]){const d=byJd(easter(y)+f.easter);if(d)inst.push({f,days:[d]})}continue}
+  if(f.hijri){for(const d of valid){const h=hijri(d.jd0-0.5);if(h.m===f.hijri[0]&&h.d===f.hijri[1])inst.push({f,days:[d]})}continue}
+  if(f.nak!=null){let last=-99;valid.forEach((d,i)=>{if(i-last<20)return;if(Math.floor(sidSun(d.rise)/30)===f.rasi&&nakAt(d.rise)===f.nak){inst.push({f,days:[d]});last=i}});continue}
+  if(f.solar!=null){
+   for(let i=0;i<valid.length-1;i++){const d=valid[i];const s1=sidSun(d.rise),s2=sidSun(d.next);const g1=((s1-f.solar+540)%360)-180,g2=((s2-f.solar+540)%360)-180;
+    if(g1<0&&g2>=0){const jd=crossTime(sidSun,f.solar,d.rise,d.next);let j=jd>d.set?i+1:i;j+=(f.offset||0);if(valid[j])inst.push({f,days:[valid[j]]})}}continue}
+  for(const mo of months){if(mo.adhika||mo.idx!==f.m)continue;const s=find(mo,f.t,f.r);if(!s)continue;let ds=[s];
+   if(f.et){const e=find(mo,f.et,f.er);if(e){const i0=valid.indexOf(s),i1=valid.indexOf(e);if(i1>=i0)ds=valid.slice(i0,i1+1+(f.plus||0))}}inst.push({f,days:ds})}}
+ inst.forEach(x=>x.days.forEach((d,i)=>d.fests.push({id:x.f.id,name:x.f.name,first:i===0,last:i===x.days.length-1,n:i+1,len:x.days.length})));
+ const map={};valid.forEach(d=>map[d.key]=d);
+ const res={Y,days:valid.filter(d=>d.y===Y),map,inst:inst.filter(x=>x.days.some(d=>d.y===Y)),months};cache[ck]=res;return res}
+return{sidSun,nakAt,buildYear,tithiName,MONTHS,FEST,elong,tithiEnd,jdFromYMD,ymdFromJd,key};
+})();
+
+
+</script>
+<script>
+(()=>{
+const P=Panchang,$=id=>document.getElementById(id);
+const LOCS={Kolkata:[22.5726,88.3639,5.5],Barrackpore:[22.7606,88.3770,5.5],Delhi:[28.6139,77.2090,5.5],Mumbai:[19.0760,72.8777,5.5],Chennai:[13.0827,80.2707,5.5],Bengaluru:[12.9716,77.5946,5.5],Patna:[25.5941,85.1376,5.5],Varanasi:[25.3176,82.9739,5.5]};
+const RULES=[['shukla','Shukla Paksha of Kartik'],['ekadashi','Ekadashi (both pakshas)'],['purnima','Purnima'],['amavasya','Amavasya'],['chaturdashi','Chaturdashi (both)'],['ashtami','Ashtami (both)'],['sawan','Sawan (Shravana) month'],['kartik','Kartik month'],['trayodashi','Trayodashi / Pradosh (both)'],['sankranti','Every Sankranti (solar month start)']];
+const DEF={loc:'Kolkata',lat:22.5726,lon:88.3639,tz:5.5,monthSys:'purnimanta',mode:'udaya',fsort:'date',
+ r:Object.fromEntries(RULES.map(r=>[r[0],!['trayodashi','sankranti'].includes(r[0])])),f:Object.fromEntries(P.FEST.map(f=>[f.id,!f.off])),wd:[],ov:{}};
+let S;try{S=Object.assign({},structuredClone(DEF),JSON.parse(localStorage.getItem('niramish')||'{}'));S.r=Object.assign({},DEF.r,S.r);S.f=Object.assign({},DEF.f,S.f);S.wd=S.wd||[];S.ov=S.ov||{}}catch(e){S=structuredClone(DEF)}
+const save=()=>{try{localStorage.setItem('niramish',JSON.stringify(S))}catch(e){}};
+const now=new Date(),TODAY={y:now.getFullYear(),m:now.getMonth()+1,d:now.getDate()};const TK=P.key(TODAY.y,TODAY.m,TODAY.d);
+let st={y:TODAY.y,m:TODAY.m,view:'month',sel:TK},fTab='all',fsOpen=true;
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DWF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const loc=()=>({lat:+S.lat,lon:+S.lon,tz:+S.tz});
+const year=y=>P.buildYear(y,loc());
+const dayOf=k=>year(+k.split('-')[0]).map[k];
+function fmtT(jd){const x=jd+S.tz/24+0.5;let f=(x-Math.floor(x))*1440;let h=Math.floor(f/60),mi=Math.round(f%60);if(mi===60){h++;mi=0}h%=24;return((h%12)||12)+':'+String(mi).padStart(2,'0')+(h<12?' AM':' PM')}
+function fmtJdDate(jd){const d=P.ymdFromJd(Math.floor(jd+S.tz/24+0.5)-0.5);return d.d+' '+MN[d.m-1].slice(0,3)}
+function moonSvg(e,s){const r=s/2-1,c=s/2,k=Math.cos(e*Math.PI/180),rx=Math.abs(k)*r,wax=e<180;const lit=wax?1:0,term=wax?(k>0?0:1):(k>0?1:0);
+ return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="#2b3166"/><path d="M${c} ${c-r}A${r} ${r} 0 0 ${lit} ${c} ${c+r}A${rx} ${r} 0 0 ${term} ${c} ${c-r}Z" fill="#f4f1d0"/></svg>`}
+const tLabel=t=>(t<=15?'Shukla ':'Krishna ')+P.tithiName(t);
+function classify(d){const R=[],F=[];if(!d)return{veg:false,R,F};const wdn=new Date(d.y,d.m-1,d.d).getDay();
+ const ts=S.mode==='any'?d.span:d.udaya,has=a=>ts.some(t=>a.includes(t));
+ const mon=S.monthSys==='purnimanta'?d.pm:d.am;
+ if(S.r.shukla&&d.tRise<=15&&d.am===7&&!d.adhika)R.push(['Kartik Shukla Paksha','']);
+ if(S.r.ekadashi&&has([11,26]))R.push(['Ekadashi','']);
+ if(S.r.purnima&&has([15]))R.push(['Purnima','']);
+ if(S.r.amavasya&&has([30]))R.push(['Amavasya','']);
+ if(S.r.chaturdashi&&has([14,29]))R.push(['Chaturdashi','']);
+ if(S.r.ashtami&&has([8,23]))R.push(['Ashtami','']);
+ if(S.r.trayodashi&&has([13,28]))R.push(['Trayodashi / Pradosh','']);
+ if(S.r.sawan&&mon===4)R.push(['Sawan month'+(d.adhika?' (Adhik)':''),'m']);
+ if(S.r.kartik&&mon===7)R.push(['Kartik month'+(d.adhika?' (Adhik)':''),'m']);
+ if(S.r.sankranti&&d.sank)R.push(['Sankranti','m']);
+ if(S.wd.includes(wdn))R.push([DWF[wdn],'']);
+ d.fests.forEach(f=>{F.push(f);if(S.f[f.id])R.push([f.name+(f.len>1?` · day ${f.n}/${f.len}`:''),'f'])});
+ const ov=S.ov[d.key];if(ov==='veg')R.push(['Marked veg by you','m']);
+ if(ov==='nonveg')return{veg:false,R:[['Marked non-veg by you','m']],F,ov};
+ return{veg:R.length>0,R,F,ov}}
+const chips=R=>R.map(r=>`<span class="chip ${r[1]}">${esc(r[0])}</span>`).join('');
+const monthLabel=d=>P.MONTHS[S.monthSys==='purnimanta'?d.pm:d.am]+(d.adhika?' (Adhik)':'');
+function counts(list){let v=0,f=0;list.forEach(d=>{if(classify(d).veg)v++;if(d.fests.length)f++});return{v,n:list.length-v,f}}
+
+function renderToday(){const d=dayOf(TK),c=classify(d);
+ $('todayCard').innerHTML=`<div>${moonSvg(d.el,84)}</div><div><div class="label">Today · ${DW[now.getDay()]}, ${TODAY.d} ${MN[TODAY.m-1]} ${TODAY.y}</div>
+ <div class="status ${c.veg?'veg':'ok'}">${c.veg?'Veg day — no non-veg':'Non-veg is okay today'}</div>
+ <div style="color:var(--mute);font-size:13.5px">${tLabel(d.tRise)} · ${monthLabel(d)} · Sunrise ${fmtT(d.rise)}</div><div class="chips">${chips(c.R)}</div></div>`;
+ const nx=want=>{for(let i=1;i<200;i++){const x=P.ymdFromJd(d.jd0+i);const dd=dayOf(P.key(x.y,x.m,x.d));if(dd&&classify(dd).veg===want)return{x,i}}return null};
+ const fx=o=>o?`${DW[new Date(o.x.y,o.x.m-1,o.x.d).getDay()]}, ${o.x.d} ${MN[o.x.m-1].slice(0,3)}${o.x.y!==TODAY.y?' '+o.x.y:''} <small>· in ${o.i} day${o.i>1?'s':''}</small>`:'—';
+ $('nextCard').innerHTML=`<div class="label">Next non-veg day</div><div class="stat" style="font-size:20px;color:var(--ok);margin:4px 0 10px">${fx(nx(false))}</div>
+ <div class="label">Next veg day</div><div class="stat" style="font-size:20px;color:var(--veg);margin-top:4px">${fx(nx(true))}</div>`}
+function renderStats(){const Y=year(st.y),c=counts(Y.days),n=Y.days.length;
+ $('statCard').innerHTML=`<div class="label">${st.y} at a glance</div><div class="stat">${c.v}<small> veg days</small></div>
+ <div style="color:var(--mute);font-size:13.5px">${c.n} non-veg days · ${Math.round(c.v/n*100)}% veg</div><div class="bar"><i style="width:${c.v/n*100}%"></i></div>
+ <div class="note" style="margin-top:8px">${Y.months.filter(m=>m.adhika&&P.ymdFromJd(m.start).y===st.y).map(m=>'Adhik '+P.MONTHS[m.idx]+' this year').join(' · ')||'No Adhik Maas this year'}</div>`}
+function renderTB(){const Y=year(st.y);const c=st.view==='month'?counts(Y.days.filter(d=>d.m===st.m)):counts(Y.days);
+ const cn=`<div class="cnt"><span class="v">${c.v} Veg</span><span class="n">${c.n} Non-Veg</span><span class="f">${c.f} Festival days</span></div>`;
+ const t=st.view==='month'?`${MN[st.m-1]} ${st.y}<small>${[...new Set(Y.days.filter(d=>d.m===st.m).map(monthLabel))].join(' – ')}</small>`:`${st.y}<small>Tap any day for details</small>`;
+ $('tb').innerHTML=`<div><h2>${t}</h2><div style="margin-top:8px">${cn}</div></div>${st.view==='month'?'<div class="ctrls"><button type="button" id="mp">‹ Prev</button><button type="button" id="mn">Next ›</button></div>':''}`;
+ if(st.view==='month'){$('mp').onclick=()=>{st.m--;if(st.m<1){st.m=12;st.y--}draw()};$('mn').onclick=()=>{st.m++;if(st.m>12){st.m=1;st.y++}draw()}}}
+function renderMonth(){const Y=year(st.y),first=new Date(st.y,st.m-1,1).getDay(),nd=new Date(st.y,st.m,0).getDate();
+ let h=DW.map(w=>`<div class="dow">${w}</div>`).join('');for(let i=0;i<first;i++)h+='<div class="cell blank"></div>';
+ for(let dd=1;dd<=nd;dd++){const k=P.key(st.y,st.m,dd),d=Y.map[k],c=classify(d),fn=d.fests.map(f=>f.name).join(' · ');
+  h+=`<div class="cell ${c.veg?'veg':''} ${d.fests.length?'fe':''} ${k===TK?'istoday':''} ${k===st.sel?'sel':''}" data-k="${k}" title="${esc(tLabel(d.tRise)+(c.R.length?' — '+c.R.map(r=>r[0]).join(', '):''))}">
+   <div class="n">${dd}</div><div class="mn">${moonSvg(d.el,22)}</div><div class="t">${d.tRise<=15?'S':'K'} · ${P.tithiName(d.tRise)}</div>
+   ${d.tRise===15?'<span class="mp">🌕 Purnima</span>':d.tRise===30?'<span class="mp am">🌑 Amavasya</span>':''}${fn?`<div class="tag">${esc(fn)}</div>`:''}${c.ov?'<span class="ovr">✎</span>':''}<div class="dot"></div></div>`}
+ $('view').innerHTML=`<div class="grid">${h}</div>`;bindCells('.cell[data-k]')}
+function renderYear(){const Y=year(st.y);let h='';
+ for(let m=1;m<=12;m++){const first=new Date(st.y,m-1,1).getDay(),nd=new Date(st.y,m,0).getDate();let v=0,g=DW.map(w=>`<b>${w[0]}</b>`).join('');
+  for(let i=0;i<first;i++)g+='<div class="md blank"></div>';
+  for(let dd=1;dd<=nd;dd++){const k=P.key(st.y,m,dd),d=Y.map[k],c=classify(d);if(c.veg)v++;
+   g+=`<div class="md ${c.veg?'veg':''} ${d.fests.length?'fe':''} ${d.tRise===15?'pu':d.tRise===30?'am':''} ${k===TK?'istoday':''}" data-k="${k}" title="${esc(dd+' '+MN[m-1]+' · '+tLabel(d.tRise)+(c.R.length?' — '+c.R.map(r=>r[0]).join(', '):''))}">${dd}</div>`}
+  h+=`<div class="mini"><h3>${MN[m-1]}<small>${v} veg / ${nd-v} non-veg</small></h3><div class="mgrid">${g}</div></div>`}
+ $('view').innerHTML=`<div class="ygrid">${h}</div>`;bindCells('.md[data-k]',true)}
+function bindCells(sel,toMonth){document.querySelectorAll(sel).forEach(el=>el.addEventListener('click',()=>{st.sel=el.dataset.k;if(toMonth){const[y,m]=st.sel.split('-').map(Number);st.view='month';st.y=y;st.m=m}draw()}))}
+function renderDetail(){const d=dayOf(st.sel);if(!d){$('detail').innerHTML='';return}const c=classify(d),dt=new Date(d.y,d.m-1,d.d);
+ const ill=Math.round((1-Math.cos(d.el*Math.PI/180))/2*100),te=P.tithiEnd(d.rise,d.tRise);
+ $('detail').innerHTML=`<div style="display:flex;gap:12px;align-items:center">${moonSvg(d.el,54)}<div><div class="label">${DWF[dt.getDay()]}</div><h3>${d.d} ${MN[d.m-1]} ${d.y}</h3></div></div>
+ <div class="status ${c.veg?'veg':'ok'}" style="font-size:17px;margin-top:10px">${c.veg?'Veg day':'Non-veg OK'}</div><div class="chips">${chips(c.R)}</div>
+ <div style="margin-top:10px">
+ <div class="row"><span>Tithi at sunrise</span><span>${tLabel(d.tRise)}</span></div>
+ <div class="row"><span>Tithi ends</span><span>${fmtT(te)}${fmtJdDate(te)!==fmtJdDate(d.rise)?' ('+fmtJdDate(te)+')':''}</span></div>
+ ${d.udaya.length>1?`<div class="row"><span>Kshaya (skipped) tithi</span><span>${d.udaya.slice(1).map(tLabel).join(', ')}</span></div>`:''}
+ <div class="row"><span>Paksha</span><span>${d.tRise<=15?'Shukla (waxing)':'Krishna (waning)'}</span></div>
+ <div class="row"><span>Lunar month</span><span>${P.MONTHS[d.pm]} <small style="color:var(--mute)">(Purnimanta)</small><br>${P.MONTHS[d.am]} <small style="color:var(--mute)">(Amanta)</small>${d.adhika?'<br><b style="color:var(--gold)">Adhik Maas</b>':''}</span></div>
+ <div class="row"><span>Moon illumination</span><span>${ill}%</span></div>
+ <div class="row"><span>Sunrise · Sunset</span><span>${fmtT(d.rise)} · ${fmtT(d.set)}</span></div>
+ ${c.F.length?`<div class="row"><span>Festival</span><span>${c.F.map(f=>esc(f.name)+(f.len>1?` (day ${f.n}/${f.len})`:'')).join('<br>')}</span></div>`:''}
+ </div>
+ <div class="ob"><button type="button" data-o="veg" class="${c.ov==='veg'?'on':''}">Mark veg</button><button type="button" data-o="nonveg" class="${c.ov==='nonveg'?'on':''}">Mark non-veg</button><button type="button" data-o="" class="${!c.ov?'on':''}">Auto</button></div>`;
+ $('detail').querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.o)S.ov[d.key]=b.dataset.o;else delete S.ov[d.key];save();draw()}))}
+function rangeTxt(x){const a=x.days[0],b=x.days[x.days.length-1];return `${a.d} ${MN[a.m-1].slice(0,3)}`+(x.days.length>1?` – ${b.d} ${MN[b.m-1].slice(0,3)}`:'')}
+function renderFests(){const Y=year(st.y);$('fy').textContent=st.y;
+ const q=($('fsearch').value||'').toLowerCase(),tj=P.jdFromYMD(TODAY.y,TODAY.m,TODAY.d);
+ const L=Y.inst.filter(x=>x.days[0].y===st.y&&x.f.name.toLowerCase().includes(q)&&(fTab!=='up'||x.days.at(-1).jd0>=tj)&&(fTab!=='veg'||S.f[x.f.id])).sort((a,b)=>a.days[0].jd0-b.days[0].jd0);
+ $('flist').innerHTML=L.map(x=>`<li class="${x.days.at(-1).jd0<tj?'past':''}" data-k="${x.days[0].key}" title="${S.f[x.f.id]?'Counted as veg day':'Not counted as veg'}"><span><i class="fd ${S.f[x.f.id]?'on':''}"></i>${esc(x.f.name)}</span><span>${rangeTxt(x)}</span></li>`).join('')||'<li>No festivals found</li>';
+ $('flist').querySelectorAll('li[data-k]').forEach(li=>li.addEventListener('click',()=>{st.sel=li.dataset.k;const[y,m]=st.sel.split('-').map(Number);st.view='month';st.y=y;st.m=m;draw()}))}
+function renderFestSet(){const Y=year(st.y);
+ const occ={};Y.inst.filter(x=>x.days[0].y===st.y).forEach(x=>(occ[x.f.id]=occ[x.f.id]||[]).push(x));
+ const rows=P.FEST.map(f=>{const o=(occ[f.id]||[]).sort((a,b)=>a.days[0].jd0-b.days[0].jd0);return{f,jd:o.length?o[0].days[0].jd0:Infinity,txt:o.length?o.map(rangeTxt).join(', '):'—'}});
+ rows.sort(S.fsort==='name'?(a,b)=>a.f.name.localeCompare(b.f.name):(a,b)=>a.jd-b.jd||a.f.name.localeCompare(b.f.name));
+ const on=P.FEST.filter(f=>S.f[f.id]).length;
+ $('festSet').innerHTML=`<details class="cl fsum" id="fsDet" ${fsOpen?'open':''}><summary><h4>Festivals counted as veg<span class="cnt2">${on} of ${P.FEST.length} on · dates for ${st.y}</span></h4></summary>
+ <div class="fbar">Sort by <button type="button" data-s="date" class="${S.fsort!=='name'?'on':''}">Date</button><button type="button" data-s="name" class="${S.fsort==='name'?'on':''}">Name</button>
+ <span style="flex:1"></span><button type="button" data-all="1">All on</button><button type="button" data-all="0">All off</button></div>
+ <div class="ftab"><div class="fhead"><span></span><span>Festival</span><span>${st.y}</span></div>
+ ${rows.map(r=>`<label class="fr ${S.f[r.f.id]?'':'offr'}"><input type="checkbox" data-f="${r.f.id}" ${S.f[r.f.id]?'checked':''}><span class="nm">${esc(r.f.name)}</span><span class="dt">${r.txt}</span></label>`).join('')}</div></details>`;
+ $('fsDet').addEventListener('toggle',e=>{fsOpen=e.target.open});
+ $('festSet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.fsort=b.dataset.s;save();renderFestSet()});
+ $('festSet').querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{P.FEST.forEach(f=>S.f[f.id]=b.dataset.all==='1');commit()});
+ $('festSet').querySelectorAll('[data-f]').forEach(e=>e.onchange=()=>{S.f[e.dataset.f]=e.checked;commit()})}
+function renderSettings(){const tg=(k,lab,on)=>`<label class="tg"><span>${lab}</span><input type="checkbox" data-r="${k}" ${on?'checked':''}></label>`;
+ $('setBody').innerHTML=`<div class="sg"><h4>Location (for sunrise)</h4><select id="locSel" style="width:100%" aria-label="Location">${Object.keys(LOCS).map(n=>`<option ${S.loc===n?'selected':''}>${n}</option>`).join('')}<option ${S.loc==='Custom'?'selected':''}>Custom</option></select>
+ <div class="loc"><input id="lat" type="number" step="0.0001" value="${S.lat}" aria-label="Latitude" title="Latitude"><input id="lon" type="number" step="0.0001" value="${S.lon}" aria-label="Longitude" title="Longitude"><input id="tz" type="number" step="0.25" value="${S.tz}" aria-label="UTC offset" title="UTC offset (hours)"></div></div>
+ <div class="sg"><h4>Lunar month system</h4><select id="msys" style="width:100%" aria-label="Lunar month system"><option value="purnimanta" ${S.monthSys==='purnimanta'?'selected':''}>Purnimanta – North India (Sawan: Guru Purnima → Rakhi)</option><option value="amanta" ${S.monthSys==='amanta'?'selected':''}>Amanta – ends on Amavasya</option></select></div>
+ <div class="sg"><h4>Tithi counting</h4><select id="mode" style="width:100%" aria-label="Tithi counting"><option value="udaya" ${S.mode==='udaya'?'selected':''}>Udaya tithi – tithi at sunrise (traditional)</option><option value="any" ${S.mode==='any'?'selected':''}>Strict – tithi touches the day anywhere</option></select></div>
+ <div class="sg"><h4>Weekly veg days</h4><div class="wk">${DW.map((w,i)=>`<label><input type="checkbox" data-w="${i}" ${S.wd.includes(i)?'checked':''}>${w}</label>`).join('')}</div></div>
+ <div class="sg"><h4>Tithi &amp; month rules</h4>${RULES.map(r=>tg(r[0],r[1],S.r[r[0]])).join('')}</div>`;
+ $('setFoot').innerHTML=`<div class="sg"><h4>Manual marks</h4><div class="note" style="margin:0 0 6px">${Object.keys(S.ov).length} day(s) marked by you. Select a day and use Mark veg / non-veg.</div><button type="button" id="clrov" style="width:100%">Clear manual marks</button></div>
+ <button type="button" id="reset" style="margin-top:12px;width:100%">Reset to defaults</button>
+ <div class="note">Tithis are calculated from Sun &amp; Moon longitudes (Meeus algorithms, Lahiri ayanamsa) for your location's sunrise. Festival days follow standard rules (e.g. Shivratri &amp; Janmashtami by midnight tithi, Diwali by pradosh). Regional panchangs can differ by a day when a tithi changes near sunrise. Islamic dates use the tabular Hijri calendar and can differ by ±1 day due to moon sighting. Best accuracy ~1700–2300.</div>`;
+ $('setBody').querySelectorAll('[data-r]').forEach(e=>e.onchange=()=>{S.r[e.dataset.r]=e.checked;commit()});
+ $('setBody').querySelectorAll('[data-w]').forEach(e=>e.onchange=()=>{const i=+e.dataset.w;S.wd=e.checked?[...new Set([...S.wd,i])]:S.wd.filter(x=>x!==i);commit()});
+ $('msys').onchange=e=>{S.monthSys=e.target.value;commit()};$('mode').onchange=e=>{S.mode=e.target.value;commit()};
+ $('locSel').onchange=e=>{S.loc=e.target.value;if(LOCS[S.loc])[S.lat,S.lon,S.tz]=LOCS[S.loc];commit(true)};
+ ['lat','lon','tz'].forEach(id=>$(id).onchange=e=>{const v=parseFloat(e.target.value),lim={lat:66,lon:180,tz:14}[id];if(isNaN(v)||Math.abs(v)>lim){e.target.value=S[id];return}S[id]=v;S.loc='Custom';commit(true)});
+ $('clrov').onclick=()=>{S.ov={};commit(true)};
+ $('reset').onclick=()=>{S=structuredClone(DEF);commit(true)}}
+function commit(re){save();if(re)renderSettings();draw()}
+function draw(){$('year').value=st.y;$('vMonth').classList.toggle('on',st.view==='month');$('vYear').classList.toggle('on',st.view==='year');
+ renderTB();st.view==='month'?renderMonth():renderYear();renderDetail();renderStats();renderFests();renderFestSet();renderToday()}
+$('prev').onclick=()=>{st.y--;draw()};$('next').onclick=()=>{st.y++;draw()};
+$('year').onchange=e=>{let v=parseInt(e.target.value);if(isNaN(v))v=TODAY.y;st.y=Math.max(1600,Math.min(2500,v));draw()};
+$('vMonth').onclick=()=>{st.view='month';draw()};$('vYear').onclick=()=>{st.view='year';draw()};
+$('goToday').onclick=()=>{st={y:TODAY.y,m:TODAY.m,view:'month',sel:TK};draw()};
+$('prn').onclick=()=>window.print();
+$('fsearch').addEventListener('input',renderFests);
+document.querySelectorAll('[data-ft]').forEach(b=>b.addEventListener('click',()=>{fTab=b.dataset.ft;document.querySelectorAll('[data-ft]').forEach(x=>x.classList.toggle('on',x===b));renderFests()}));
+$('ics').onclick=()=>{const Y=year(st.y),p=n=>String(n).padStart(2,'0');let o='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Niramish Panjika//EN\r\n';
+ Y.days.forEach(d=>{const c=classify(d);if(!c.veg)return;const n=new Date(d.y,d.m-1,d.d+1);
+  o+=`BEGIN:VEVENT\r\nUID:${d.key}@niramish\r\nDTSTAMP:${d.y}${p(d.m)}${p(d.d)}T000000Z\r\nDTSTART;VALUE=DATE:${d.y}${p(d.m)}${p(d.d)}\r\nDTEND;VALUE=DATE:${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}\r\nSUMMARY:🥗 Veg day\r\nDESCRIPTION:${c.R.map(r=>r[0]).join(', ').replace(/,/g,'\\,')}\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\n`});
+ o+='END:VCALENDAR\r\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'text/calendar'}));a.download=`veg-days-${st.y}.ics`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+renderSettings();draw();
+})();
+</script>
+</body>
+</html>
